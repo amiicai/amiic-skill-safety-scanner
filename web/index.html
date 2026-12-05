@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMIIC Skill Safety Scanner</title>
+<meta name="description" content="Paste or upload an AI skill and see risky patterns: links, download-and-run commands, hidden text, secret requests. Runs in your browser. Free.">
+<meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<style>
+:root{--bg:#060f24;--surface:#0e1c3d;--surface2:#13244b;--ink:#f5f7fc;--muted:#9aa7c6;--rule:#1e2f58;--accent:#ff7260;--btn:#fff;--btn-ink:#0a1938;--ok:#5fd4a0}
+[data-t=light]{--bg:#fbfaf7;--surface:#fff;--surface2:#f6f4ee;--ink:#0a1938;--muted:#566280;--rule:#e5e2da;--btn:#0a1938;--btn-ink:#fff;--ok:#12875a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+header a{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}
+button{font:inherit;cursor:pointer;color:inherit}.tog{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:99px;padding:6px 14px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--accent)}
+h2{font-size:18px;margin:0 0 10px}.lede{color:var(--muted);margin:0 0 24px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:18px;padding:20px;margin-bottom:18px;animation:up .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){.card{animation:none}}
+label{display:block;font-weight:700;font-size:13px;margin:0 0 6px;color:var(--muted)}
+textarea,select{width:100%;background:var(--surface2);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:130px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.drop{border:2px dashed var(--rule);border-radius:14px;padding:18px;text-align:center;color:var(--muted);margin-bottom:12px}.drop.over{border-color:var(--accent);color:var(--ink)}
+.go{background:var(--btn);color:var(--btn-ink);border:0;border-radius:99px;padding:12px 24px;font-weight:700}.go:disabled{opacity:.55;cursor:wait}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:99px;padding:8px 16px;font-weight:700}.ghost.sm{padding:5px 12px;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;margin:14px 0}
+.opts label.chk{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink);font-size:14px;margin:0}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.chip{background:var(--surface2);border:1px solid var(--rule);border-radius:12px;padding:6px 12px;font-size:13px;color:var(--muted)}.chip b{color:var(--ink);font-size:16px;margin-right:4px}
+.tw{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;margin:8px 0 14px}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;background:var(--surface2)}td{padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+td.n{text-align:right;font-variant-numeric:tabular-nums}.tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;border:1px solid var(--rule);color:var(--muted)}.tag.number{color:var(--ok)}.tag.date{color:var(--accent)}
+.note{color:var(--muted);font-size:13px}.hid{display:none}.err{color:var(--accent);font-weight:700}
+ul.notes{margin:6px 0 12px;padding-left:20px;color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:30px}
+.lvl{display:inline-block;font-weight:800;border-radius:12px;padding:4px 14px;font-size:20px;border:2px solid var(--rule)}
+.lvl.CRITICAL,.lvl.HIGH{color:var(--accent);border-color:var(--accent)}.lvl.MEDIUM{color:#e3b341;border-color:#e3b341}.lvl.LOW{color:#56b6c2;border-color:#56b6c2}.lvl.NOTHING{color:var(--ok);border-color:var(--ok)}
+.f{border-top:1px solid var(--rule);padding:10px 0}.f:first-child{border-top:0}.f .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}.f .m{font-weight:600}.f code{display:block;background:var(--surface2);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:12.5px;white-space:pre-wrap;word-break:break-all;color:var(--muted)}
+.sev{font-size:11px;font-weight:800;border-radius:99px;padding:1px 9px;border:1px solid var(--rule);margin-right:6px;text-transform:uppercase}.sev.critical,.sev.high{color:var(--accent)}.sev.medium{color:#e3b341}.sev.low{color:#56b6c2}.sev.info{color:var(--muted)}
+.limits{border-color:var(--accent)}.files{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+@media (pointer:coarse){header a{display:inline-block;padding:12px 0}button,select,input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea{min-height:44px}button{min-width:44px}label.chk,.opts label{min-height:44px;display:flex;align-items:center}input[type=checkbox],input[type=radio]{width:22px;height:22px}}
+</style></head><body data-t="dark"><div class="wrap">
+<header><a href="https://amiic-ai-preview.pages.dev/">AMIIC AI</a><button class="tog" id="tog" aria-label="Switch light or dark">Light / Dark</button></header>
+<h1>Check a skill. <em>Before you trust it.</em></h1>
+<p class="lede">Paste a skill's text or add its files. The scanner flags links, download-and-run commands, hidden or encoded text, requests for secrets and instructions that try to override the AI. It runs as Python in your browser. Nothing you add is uploaded. It can flag risks. It cannot prove a skill is safe.</p>
+<div class="card">
+<div class="drop" id="drop">Drop skill files here, or <button class="ghost sm" id="pickf">choose files</button> <button class="ghost sm" id="pickd">choose a folder</button>
+<input type="file" id="file" multiple class="hid"><input type="file" id="dir" webkitdirectory class="hid"></div>
+<div class="files" id="files"></div>
+<label for="text">Or paste the text of a SKILL.md</label>
+<textarea id="text" placeholder="---&#10;name: my-skill&#10;description: What it does&#10;---&#10;Instructions here..." spellcheck="false"></textarea>
+<div class="bar"><button class="ghost sm" id="s1">Load a harmless sample</button><button class="ghost sm" id="s2">Load a deliberately bad sample</button><button class="ghost sm" id="clear">Clear</button></div>
+<div class="sel"><div><label for="minsev">Show findings from</label><select id="minsev"><option value="info">Info and up</option><option value="low" selected>Low and up</option><option value="medium">Medium and up</option><option value="high">High and up</option></select></div></div>
+<button class="go" id="run" disabled>Loading Python...</button> <span class="note" id="status" role="status"></span>
+</div>
+<div id="result" class="hid">
+<div class="card"><h2>Risk level</h2><div><span class="lvl" id="lvl"></span></div><p id="sum" style="margin:10px 0 6px"></p><div class="chips" id="chips"></div><p class="note" id="scanned"></p>
+<div class="bar"><button class="go" id="copy">Copy report</button><button class="ghost" id="dl">Download JSON</button></div></div>
+<div class="card"><h2>Findings</h2><div id="finds"></div></div>
+<div class="card hid" id="domcard"><h2>External domains mentioned</h2><p class="note">A list, not a verdict on any of them. The scanner never opens links.</p><div class="chips" id="doms"></div></div>
+<div class="card limits"><h2>Limits</h2><p class="note" id="limits" style="margin:0"></p></div>
+</div>
+<div class="card note">Free tool by AMIIC AI. It matches known risky patterns in text. A result of "nothing flagged" means nothing known was found, not that the skill is safe. Not detected: other languages, ROT13-style ciphers, obfuscated commands, and what a link serves later. Binary files are flagged, not read. Limits in the browser: up to 300 files and 5 MB in total. Python (via Pyodide) is downloaded from the jsDelivr CDN the first time you open the page, about 10 MB. Do not paste private data you would not want on your screen.</div>
+<footer>Free tool by AMIIC AI · open source (MIT)</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.8/full/pyodide.js"></script>
+<script src="samples.js"></script><script src="app.js"></script></body></html>

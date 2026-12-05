@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skill-safety-scanner"
+version = "1.0.0"
+description = "Scan AI skill folders for risky patterns. Never runs the skill. No result proves a skill is safe."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+skill-safety-scan = "skill_safety_scanner.cli:main"
+
+[tool.setuptools]
+packages = ["skill_safety_scanner"]
